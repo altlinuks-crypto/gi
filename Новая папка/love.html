@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колесо фортуны для любимой ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', cursive, sans-serif;
+            overflow: hidden;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+        h1 {
+            color: #4a1a2c;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(255,255,255,0.5);
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        canvas:active {
+            transform: scale(0.96);
+        }
+        .info {
+            margin-top: 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2b0f1a;
+            min-height: 3.5rem;
+            background: rgba(255,255,255,0.4);
+            border-radius: 40px;
+            padding: 10px 20px;
+            backdrop-filter: blur(4px);
+            transition: 0.3s;
+        }
+        .btn-spin {
+            margin-top: 20px;
+            padding: 14px 40px;
+            background: #ff4d6d;
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 77, 109, 0.5);
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+        .btn-spin:hover {
+            transform: scale(1.05);
+            background: #c9184a;
+        }
+        .btn-spin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        footer {
+            margin-top: 20px;
+            color: #4a1a2c;
+            opacity: 0.7;
+        }
+
+        /* ---------- ПАДАЮЩИЕ ЦВЕТЫ ---------- */
+        .flower-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 9999;
+        }
+        .flower {
+            position: absolute;
+            top: -20px;
+            opacity: 0.7;
+            animation: fallFlower linear infinite;
+            user-select: none;
+            pointer-events: none;
+            text-shadow: 0 0 6px rgba(160, 123, 176, 0.3);
+        }
+        @keyframes fallFlower {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg) scale(1.2);
+                opacity: 0.2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- КОНТЕЙНЕР ДЛЯ ЦВЕТОВ -->
+    <div class="flower-container" id="flowerContainer"></div>
+
+    <div class="container">
+        <h1>🎡 Колесо судьбы</h1>
+        <canvas id="wheelCanvas" width="500" height="500"></canvas>
+        <div class="info" id="result">Нажми на колесо или кнопку 🍀</div>
+        <button class="btn-spin" id="spinBtn">Крутить!</button>
+        <footer>❤️ Сделано с душой для тебя</footer>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const resultDiv = document.getElementById('result');
+            const spinBtn = document.getElementById('spinBtn');
+
+            // ---------- НАСТРОЙКИ СЕКТОРОВ ----------
+            const segments = [
+                { label: 'Поцелуй', color: '#A2A2D0' },
+                { label: 'Обнимашки', color: '#fac8c3' },
+                { label: 'Ужин', color: '#8b88f8' },
+                { label: 'Массаж', color: '#A2A2D0' },
+                { label: 'Сюрприз', color: '#fac8c3' },
+                { label: 'Кино', color: '#8b88f8' },
+                { label: 'Прогулка', color: '#FDCB6E' },
+                { label: 'едим в 2-ем в место куда ты захочеш', color: '#8b88f8' },
+                { label: 'готовишь в одном фартуке', color: '#fac8c3' },
+                { label: 'пьем вино', color: '#8b88f8' },
+                { label: 'беру инециативу в 18+', color: '#E17055' },
+                { label: 'загадываешь желание', color: '#A2A2D0' },
+                { label: 'играем в «Молчаливый договор»', color: '#fac8c3' },
+                { label: 'играем в «Ледяная дорожка»', color: '#8b88f8' },
+                { label: 'играем в «Остановка по требованию»', color: '#A2A2D0' }, 
+            ];
+
+            const PI = Math.PI;
+            const TAU = 2 * PI;
+            const segmentAngle = TAU / segments.length;
+
+            let currentRotation = 0;
+            let isSpinning = false;
+
+            // ---------- ОТРИСОВКА КОЛЕСА ----------
+            function drawWheel(rotation) {
+                const w = canvas.width;
+                const h = canvas.height;
+                const radius = Math.min(w, h) * 0.5;
+                const centerX = w / 2;
+                const centerY = h / 2;
+
+                ctx.clearRect(0, 0, w, h);
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(rotation);
+
+                for (let i = 0; i < segments.length; i++) {
+                    const startAngle = i * segmentAngle;
+                    const endAngle = startAngle + segmentAngle;
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, radius, startAngle, endAngle);
+                    ctx.closePath();
+                    ctx.fillStyle = segments[i].color;
+                    ctx.fill();
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.rotate(startAngle + segmentAngle / 2);
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const label = segments[i].label;
+                    const fontSize = Math.min(18, radius * 0.12);
+                    ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+                    ctx.fillStyle = '#1e1e2f';
+                    ctx.fillText(label, radius * 0.65, 0);
+                    ctx.restore();
+                }
+
+                ctx.beginPath();
+                ctx.arc(0, 0, radius * 0.12, 0, TAU);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.restore();
+                drawArrow(centerX, centerY - radius - 12);
+            }
+
+            function drawArrow(x, y) {
+                ctx.save();
+                ctx.fillStyle = '#c9184a';
+                ctx.shadowColor = 'rgba(0,0,0,0.4)';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x - 18, y - 28);
+                ctx.lineTo(x + 18, y - 28);
+                ctx.closePath();
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.restore();
+            }
+
+            // ---------- ВРАЩЕНИЕ ----------
+            function spinWheel() {
+                if (isSpinning) return;
+                isSpinning = true;
+                spinBtn.disabled = true;
+                resultDiv.textContent = '⏳ Крутится...';
+
+                const extraSpins = 5 + Math.random() * 5;
+                const randomSegment = Math.floor(Math.random() * segments.length);
+                const targetAngle = - (randomSegment * segmentAngle + segmentAngle / 2) + TAU * extraSpins;
+                const offset = (Math.random() - 0.5) * segmentAngle * 0.7;
+                const finalAngle = targetAngle + offset;
+
+                const startRotation = currentRotation;
+                const duration = 4000 + Math.random() * 2000;
+                const startTime = performance.now();
+
+                function animateSpin(time) {
+                    const elapsed = time - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const currentAngle = startRotation + (finalAngle - startRotation) * eased;
+                    currentRotation = currentAngle;
+                    drawWheel(currentAngle);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animateSpin);
+                    } else {
+                        currentRotation = finalAngle;
+                        drawWheel(currentAngle);
+                        let rawAngle = (-finalAngle) % TAU;
+                        if (rawAngle < 0) rawAngle += TAU;
+                        let index = Math.floor(rawAngle / segmentAngle);
+                        if (index >= segments.length) index = 0;
+                        const winningLabel = segments[index].label;
+                        resultDiv.textContent = `🎉 Выпало: ${winningLabel}!`;
+                        isSpinning = false;
+                        spinBtn.disabled = false;
+                    }
+                }
+                requestAnimationFrame(animateSpin);
+            }
+
+            canvas.addEventListener('click', spinWheel);
+            spinBtn.addEventListener('click', spinWheel);
+            drawWheel(0);
+
+            // ---------- ПАДАЮЩИЕ ЦВЕТОЧКИ ЛАВАНДЫ ----------
+            function createFlowers() {
+                const container = document.getElementById('flowerContainer');
+                if (!container) return;
+                const symbols = ['✿', '❀', '🌸', '✦', '•'];
+                for (let i = 0; i < 50; i++) {
+                    const flower = document.createElement('div');
+                    flower.className = 'flower';
+                    flower.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    const size = 14 + Math.random() * 22;
+                    const left = Math.random() * 100;
+                    const duration = 8 + Math.random() * 12;
+                    const delay = Math.random() * 20;
+                    flower.style.left = left + '%';
+                    flower.style.fontSize = size + 'px';
+                    flower.style.animationDuration = duration + 's';
+                    flower.style.animationDelay = delay + 's';
+                    const hue = 260 + Math.random() * 20;
+                    flower.style.color = `hsl(${hue}, 60%, 70%)`;
+                    flower.style.opacity = 0.3 + Math.random() * 0.5;
+                    container.appendChild(flower);
+                }
+            }
+            createFlowers();
+        })();
+    </script>
+</body>
+</html>

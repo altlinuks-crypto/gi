@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fad0c4, #ffd1ff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', cursive, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 40px 60px;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 2s ease;
+        }
+        .card h1 {
+            font-size: 3rem;
+            color: #b30047;
+            margin-bottom: 20px;
+        }
+        .card p {
+            font-size: 1.5rem;
+            color: #4a0033;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn {
+            padding: 15px 40px;
+            background: #ff4d6d;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4);
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            background: #c9184a;
+        }
+        /* Падающие сердечки */
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            color: #ff4d6d;
+            animation: fall linear infinite;
+            opacity: 0.7;
+            user-select: none;
+            pointer-events: none;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        /* Адаптив */
+        @media (max-width: 600px) {
+            .card { padding: 30px 20px; }
+            .card h1 { font-size: 2.2rem; }
+            .card p { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Для моей любимой ❤️</h1>
+        <p>
+            Ты — самое прекрасное, что случилось в моей жизни.<br>
+            Спасибо, что ты есть!
+        </p>
+        <a href="love.html" class="btn">Нажми меня ❤️</a>
+
+    <script>
+        // Создаём падающие сердечки
+        function createHearts() {
+            const container = document.body;
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                heart.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Действие по кнопке
+        function showLove() {
+            alert('Ты — моё вдохновение! Я тебя очень люблю! 💖');
+            // Можно добавить конфетти или смену фона
+        }
+    </script>
+</body>
+</html>
